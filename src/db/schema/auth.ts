@@ -11,6 +11,20 @@ export const user = pgTable("user", {
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
+  role: text("role").default("user").notNull(), // 'user' | 'admin'
+  banned: boolean("banned").default(false).notNull(),
+  banReason: text("ban_reason"), // optional
+  banExpires: timestamp("ban_expires"), // optional
+  twoFactorEnabled: boolean("two_factor_enabled").default(false).notNull(),
+});
+
+export const twoFactor = pgTable("twoFactor", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id),
+  secret: text("secret"),
+  backupCodes: text("backup_codes"), // can store JSON string
 });
 
 export const session = pgTable("session", {
@@ -26,6 +40,7 @@ export const session = pgTable("session", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
+  impersonatedBy: text("impersonated_by"),
 });
 
 export const account = pgTable("account", {
