@@ -4,11 +4,13 @@ import { db } from "./src/db";
 import { openAPI } from "better-auth/plugins";
 import * as schema from "./src/db/schema/auth";
 import { sendEmail } from "./src/services/email";
+import { admin } from "better-auth/plugins";
+import { twoFactor } from "better-auth/plugins";
 
 // your drizzle instance
 
 export const auth = betterAuth({
-  plugins: [openAPI()],
+  plugins: [openAPI(), admin(), twoFactor()],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema, // the auth schema that better-auth added
